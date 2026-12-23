@@ -55,7 +55,7 @@ h1{font-size:32px}.card{border-radius:22px;padding:20px}
 <div class="row" style="margin-bottom:10px"><span class="m" id="akun"></span><button id="masuk">Masuk dengan Google</button></div>
 <header><nav id="nav"></nav><button class="add" id="add" disabled>+ Catat transaksi</button></header>
 <div class="row"><h1 id="judul"></h1><input type="month" id="bulan" aria-label="Pilih bulan"></div>
-<form id="cepat" class="card" style="display:grid;gap:8px;margin-bottom:12px"><label for="teks"><b style="font-size:16px">Catat cepat</b></label><input id="teks" placeholder="keluar 20rb makan bakso" autocomplete="off" required><button class="add">Catat</button><small class="m" id="hasilcepat" role="status">Awali dengan keluar, masuk, atau tugas. Contoh: tugas laporan petrologi 5 januari jam 23.59</small></form>
+<form id="cepat" class="card" style="display:grid;gap:8px;margin-bottom:12px"><label for="teks"><b style="font-size:16px">Catat cepat</b></label><input id="teks" placeholder="pengeluaran 20rb makan bakso" autocomplete="off" required><button class="add">Catat</button><small class="m" id="hasilcepat" role="status">Awali dengan pengeluaran, pemasukan, atau tugas. Contoh: tugas laporan petrologi 5 januari jam 23.59</small></form>
 <p class="m" id="status">Menyambungkan ke akun…</p>
 <form id="ft" class="card" hidden><input name="nama" placeholder="Nama tugas" required aria-label="Nama tugas"><input name="mk" placeholder="Mata kuliah" aria-label="Mata kuliah"><label class="m">Tanggal kumpul<input name="tenggat" type="date" style="display:block;width:100%"></label><label class="m">Jam kumpul<input name="jam" type="time" style="display:block;width:100%"></label><label class="m">Foto tugas (opsional)<input name="foto" type="file" accept="image/*" style="display:block;width:100%;border-radius:14px" disabled></label><button class="add">Tambah tugas</button><small class="m" id="info" role="status"></small></form>
 <dialog id="lihat" style="width:min(720px,96vw)"><img id="besar" alt="Foto tugas" style="display:block;max-width:100%;max-height:70vh;margin:0 auto 12px"><button id="tutup">Tutup</button></dialog>
@@ -117,8 +117,8 @@ $('batal').onclick=()=>$('dlg').close();
 $('f').onsubmit=e=>{e.preventDefault();const x={id:Date.now(),jenis:f.jenis.value,jumlah:+f.jumlah.value,kat:f.kat.value,ket:f.ket.value.trim(),tgl:f.tgl.value};if(col)col.doc(String(x.id)).set(x).catch(gagal);else{data.push(x);simpan()}$('bulan').value=f.tgl.value.slice(0,7);$('dlg').close();render()};
 document.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.f){$('besar').src=b.dataset.f;$('lihat').showModal()}else if(b.id==='tutup')$('lihat').close();else if(b.dataset.s){const t=tugas.find(x=>x.id===+b.dataset.s);tulisT({...t,selesai:!t.selesai})}else if(b.dataset.x){const t=tugas.find(x=>x.id===+b.dataset.x);if(hapus===t.id){hapus=null;tulisT(t,true);if(t.foto&&assets)assets.delete(t.foto).catch(()=>{})}else{hapus=t.id;render()}}else if(b.dataset.t){tab=b.dataset.t;render()}else if(b.dataset.h){const id=+b.dataset.h;if(hapus===id){hapus=null;if(col)col.doc(String(id)).delete().catch(gagal);else{data=data.filter(x=>x.id!==id);simpan()}}else hapus=id;render()}};
 function baca(teks,kini=new Date()){
- const s=teks.trim().replace(/\s+/g,' '),m=s.match(/^(keluar|masuk|tugas)\s+(.+)$/i);
- if(!m)return{salah:'Awali dengan keluar, masuk, atau tugas.'};
+ const s=teks.trim().replace(/\s+/g,' '),m=s.match(/^(pengeluaran|pemasukan|tugas)\s+(.+)$/i);
+ if(!m)return{salah:'Awali dengan pengeluaran, pemasukan, atau tugas.'};
  const jenis=m[1].toLowerCase();let sisa=m[2];
  const p=n=>String(n).padStart(2,'0'),tgl=d=>d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());
  if(jenis==='tugas'){
@@ -142,10 +142,10 @@ function baca(teks,kini=new Date()){
  const jumlah=Math.round((ribuan&&!u?+n[1].replace(/[.,]/g,''):+n[1].replace(',','.'))*kali);
  if(!(jumlah>0))return{salah:'Jumlah tidak valid.'};
  const ket=sisa.slice(n[0].length).trim();
- const peta=jenis==='keluar'?{Makan:/makan|minum|bakso|nasi|kopi|jajan/,Transportasi:/bensin|ojek|gojek|grab|parkir|angkot/,Kos:/\bkos\b|listrik/,Kuliah:/kuliah|buku|print|fotokopi|praktikum|ukt/,Belanja:/belanja|sabun|baju/,Hiburan:/nonton|game|film/}
+ const peta=jenis==='pengeluaran'?{Makan:/makan|minum|bakso|nasi|kopi|jajan/,Transportasi:/bensin|ojek|gojek|grab|parkir|angkot/,Kos:/\bkos\b|listrik/,Kuliah:/kuliah|buku|print|fotokopi|praktikum|ukt/,Belanja:/belanja|sabun|baju/,Hiburan:/nonton|game|film/}
   :{'Uang saku':/uang saku|kiriman/,Gaji:/gaji/,Beasiswa:/beasiswa/,Usaha:/usaha|jualan/};
  const kat=Object.keys(peta).find(k=>peta[k].test(ket.toLowerCase()))||'Lainnya';
- return{transaksi:{jenis:jenis==='masuk'?'in':'out',jumlah,kat,ket,tgl:tgl(kini)}};
+ return{transaksi:{jenis:jenis==='pemasukan'?'in':'out',jumlah,kat,ket,tgl:tgl(kini)}};
 }
 $('cepat').onsubmit=e=>{e.preventDefault();const info=$('hasilcepat');if(!col){info.textContent='Masuk dengan Google dulu.';return}
 const h=baca($('teks').value);if(h.salah){info.textContent=h.salah;return}
