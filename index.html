@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Catatan Keuangan</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#14533c">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="claude:search" content="Aplikasi pencatatan keuangan berbahasa Indonesia untuk mencatat pemasukan dan pengeluaran. Ada dashboard saldo, grafik kategori dan 7 hari, serta tabel transaksi per bulan.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light;--bg:#f6f7f5;--card:#fff;--ink:#171b19;--mute:#68716c;--line:#e3e7e4;--hero:#1c221f;--heroink:#fff;--green:#3f7d5c;--red:#b4483c;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#111513;--card:#1a201d;--ink:#edf1ee;--mute:#99a39d;--line:#2c3430;--hero:#e8ede9;--heroink:#171b19;--green:#79c29a;--red:#ef8b7e}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#111513;--card:#1a201d;--ink:#edf1ee;--mute:#99a39d;--line:#2c3430;--hero:#e8ede9;--heroink:#171b19;--green:#79c29a;--red:#ef8b7e}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--ink);font:14px/1.5 'Plus Jakarta Sans',system-ui,sans-serif}
+main{max-width:920px;margin:auto;padding:16px}
+header,.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+button,input,select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 14px}
+button{cursor:pointer}
+button.on{background:var(--ink);color:var(--bg)}
+.add{background:var(--green);color:var(--bg);border-color:var(--green);font-weight:700}
+h1{font-size:28px;margin:20px 0 12px}h2{font-size:14px;margin-bottom:10px}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin-bottom:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;min-width:0}
+.card b{display:block;font-size:24px}.card small,.m{color:var(--mute)}
+.hero{background:var(--hero);color:var(--heroink)}.hero small{color:inherit;opacity:.7}
+.in{color:var(--green)}.out{color:var(--red)}
+.bar{display:grid;grid-template-columns:90px 1fr auto;gap:8px;align-items:center;margin:6px 0}
+.hatch{height:14px;border-radius:8px;background:repeating-linear-gradient(45deg,var(--mute) 0 2px,transparent 2px 6px)}
+.days{display:flex;gap:8px;height:130px;align-items:flex-end}
+.days div{flex:1;text-align:center;font-size:11px;height:100%;display:flex;flex-direction:column;justify-content:flex-end}
+.days .hatch{height:auto}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;white-space:nowrap}
+td,th{text-align:left;padding:9px 6px;border-bottom:1px solid var(--line)}th{color:var(--mute);font-weight:500}
+dialog{margin:auto;width:min(340px,92vw);background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:20px}
+dialog form{display:grid;gap:10px}
+[hidden]{display:none!important}#ft{display:grid;gap:8px;margin-bottom:12px}.done{text-decoration:line-through;color:var(--mute)}
+button,input,select{min-height:44px}
+button:hover{border-color:var(--green)}:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+#nav{display:flex;gap:6px}#nav button{font-weight:700}
+#nav button::before{margin-right:6px}#nav [data-t=Dashboard]::before{content:'🏠'}#nav [data-t=Transaksi]::before{content:'💳'}#nav [data-t=Tugas]::before{content:'📚'}
+h1{font-size:32px}.card{border-radius:22px;padding:20px}
+.hero{grid-column:1/-1;background:#14533c;color:#fff;border:0}.hero b{font-size:38px}
+.card:has(>b.in){background:color-mix(in srgb,var(--green) 14%,var(--card))}.card:has(>b.out){background:color-mix(in srgb,var(--red) 14%,var(--card))}
+.hatch{background:var(--green)}.bar .hatch{background:#d99a2b}
+@media(max-width:640px){main{padding-bottom:160px}header{display:block}
+#nav{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--card);border-top:1px solid var(--line);padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px))}#nav button{flex:1;padding:8px 4px}#nav button::before{display:block;margin:0;font-size:18px}
+#add{position:fixed;right:16px;bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:5;padding:14px 20px;box-shadow:0 6px 18px #0004}}
+</style>
+</head>
+<body>
+<main>
+<div class="row" style="margin-bottom:10px"><span class="m" id="akun"></span><button id="masuk">Masuk dengan Google</button></div>
+<header><nav id="nav"></nav><button class="add" id="add" disabled>+ Catat transaksi</button></header>
+<div class="row"><h1 id="judul"></h1><input type="month" id="bulan" aria-label="Pilih bulan"></div>
+<p class="m" id="status">Menyambungkan ke akun…</p>
+<form id="ft" class="card" hidden><input name="nama" placeholder="Nama tugas" required aria-label="Nama tugas"><input name="mk" placeholder="Mata kuliah" aria-label="Mata kuliah"><label class="m">Tanggal kumpul<input name="tenggat" type="date" style="display:block;width:100%"></label><label class="m">Jam kumpul<input name="jam" type="time" style="display:block;width:100%"></label><label class="m">Foto tugas (opsional)<input name="foto" type="file" accept="image/*" style="display:block;width:100%;border-radius:14px" disabled></label><button class="add">Tambah tugas</button><small class="m" id="info" role="status"></small></form>
+<dialog id="lihat" style="width:min(720px,96vw)"><img id="besar" alt="Foto tugas" style="display:block;max-width:100%;max-height:70vh;margin:0 auto 12px"><button id="tutup">Tutup</button></dialog>
+<section id="isi"></section>
+</main>
+<dialog id="dlg"><form id="f">
+<h2>Catat transaksi</h2>
+<select name="jenis" aria-label="Jenis"><option value="out">Pengeluaran</option><option value="in">Pemasukan</option></select>
+<input name="jumlah" type="number" min="1" step="1" inputmode="numeric" placeholder="Jumlah (Rp)" required>
+<select name="kat" aria-label="Kategori"></select>
+<input name="ket" placeholder="Keterangan (opsional)">
+<input name="tgl" type="date" required aria-label="Tanggal">
+<div class="row"><button type="button" id="batal">Batal</button><button class="add">Simpan</button></div>
+</form></dialog>
+<script>
+const $=id=>document.getElementById(id),K='catatan-keuangan';
+const KAT={out:['Makan','Transportasi','Kos','Kuliah','Belanja','Hiburan','Lainnya'],in:['Uang saku','Gaji','Beasiswa','Usaha','Lainnya']};
+let data=[];try{data=JSON.parse(localStorage.getItem(K))||[]}catch(e){}
+let tab='Dashboard',hapus=null,cari='';
+const iso=d=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
+const rp=n=>(n<0?'-':'')+'Rp '+Math.abs(n).toLocaleString('id-ID');
+const esc=s=>s.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const sum=(a,j)=>a.filter(x=>x.jenis===j).reduce((t,x)=>t+x.jumlah,0);
+const simpan=()=>{try{localStorage.setItem(K,JSON.stringify(data))}catch(e){}};
+let col=null,colT=null,tugas=[],assets=null;
+async function kecilkan(file){const im=await createImageBitmap(file),r=Math.min(1,1000/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*r;c.height=im.height*r;c.getContext('2d').drawImage(im,0,0,c.width,c.height);return new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(),'image/jpeg',.7))}
+const KT=K+'-tugas';try{tugas=JSON.parse(localStorage.getItem(KT))||[]}catch(e){}
+const lokalT=()=>{try{localStorage.setItem(KT,JSON.stringify(tugas))}catch(e){}};
+function sisa(t){const n=new Date(),d=new Date(t.tenggat+'T'+(t.jam||'23:59'));if(d<n)return'sudah lewat';const h=Math.round((new Date(t.tenggat+'T00:00')-new Date(iso(n)+'T00:00'))/864e5);return h?h+' hari lagi':'hari ini'}
+function tulisT(t,buang){if(colT){const d=colT.doc(String(t.id));(buang?d.delete():d.set(t)).catch(gagal)}else{tugas=tugas.filter(x=>x.id!==t.id);if(!buang)tugas.push(t);lokalT();render()}}
+const status=t=>$('status').textContent=t;
+const gagal=()=>status('Gagal menyimpan ke akun. Periksa internet, lalu coba lagi.');
+function mulai(){}
+$('bulan').value=iso(new Date()).slice(0,7);
+function tabel(a){return a.length?`<div class="scroll"><table><tr><th>Tanggal<th>Kategori<th>Keterangan<th>Jumlah<th></tr>${a.map(x=>`<tr><td>${x.tgl.split('-').reverse().join('/')}<td>${esc(x.kat)}<td>${esc(x.ket)||'–'}<td class="${x.jenis}">${x.jenis==='in'?'+':'−'} ${rp(x.jumlah)}<td><button data-h="${x.id}">${hapus===x.id?'Yakin hapus?':'Hapus'}</button></tr>`).join('')}</table></div>`:'<p class="m">Belum ada transaksi. Tekan “+ Catat transaksi” untuk mulai.</p>'}
+function bars(a){const g={};a.filter(x=>x.jenis==='out').forEach(x=>g[x.kat]=(g[x.kat]||0)+x.jumlah);const e=Object.entries(g).sort((p,q)=>q[1]-p[1]),m=e[0]?.[1];return e.map(([k,v])=>`<div class="bar"><span>${esc(k)}</span><div><div class="hatch" style="width:${v/m*100}%"></div></div><span>${rp(v)}</span></div>`).join('')||'<p class="m">Belum ada pengeluaran bulan ini.</p>'}
+function minggu(){const d=[...Array(7)].map((_,i)=>{const t=new Date();t.setDate(t.getDate()-6+i);return[t,sum(data.filter(x=>x.tgl===iso(t)),'out')]}),m=Math.max(1,...d.map(x=>x[1]));return`<div class="days">${d.map(([t,v])=>`<div title="${rp(v)}"><div class="hatch" style="height:${v/m*80}%"></div>${t.toLocaleDateString('id-ID',{weekday:'short'})}</div>`).join('')}</div>`}
+function render(){
+const a=data.filter(x=>x.tgl.startsWith($('bulan').value)).sort((p,q)=>q.tgl.localeCompare(p.tgl)||q.id-p.id),i=sum(a,'in'),o=sum(a,'out');
+$('nav').innerHTML=['Dashboard','Transaksi','Tugas'].map(t=>`<button data-t="${t}" class="${t===tab?'on':''}">${t}</button>`).join(' ');
+$('judul').textContent=tab;
+$('isi').innerHTML=tab==='Dashboard'?`<div class="grid"><div class="card hero"><small>Total saldo (semua bulan)</small><b>${rp(sum(data,'in')-sum(data,'out'))}</b><small>Selisih bulan ini ${rp(i-o)}</small></div><div class="card"><small>Pemasukan bulan ini</small><b class="in">${rp(i)}</b></div><div class="card"><small>Pengeluaran bulan ini</small><b class="out">${rp(o)}</b></div></div>
+<div class="grid"><div class="card"><h2>Pengeluaran per kategori</h2>${bars(a)}</div><div class="card"><h2>Pengeluaran 7 hari terakhir</h2>${minggu()}</div></div>
+<div class="card"><h2>Transaksi terbaru</h2>${tabel(a.slice(0,5))}</div>`
+:`<div class="card"><input id="cari" placeholder="Cari kategori atau keterangan" value="${esc(cari)}"><div id="hasil">${tabel(saring(a))}</div></div>`;
+$('ft').hidden=tab!=='Tugas';$('bulan').hidden=tab==='Tugas';
+if(tab==='Tugas'){const l=[...tugas].sort((p,q)=>p.selesai-q.selesai||((p.tenggat||'9999')+(p.jam||'23:59')).localeCompare((q.tenggat||'9999')+(q.jam||'23:59')));
+$('isi').innerHTML='<div class="card">'+(l.map(t=>`<div class="bar" style="grid-template-columns:auto 1fr auto"><button data-s="${t.id}">${t.selesai?'Selesai ✓':'Tandai selesai'}</button><span class="${t.selesai?'done':''}">${t.foto?`<button type="button" data-f="${esc(t.foto)}" style="display:block;padding:2px;border-radius:14px;margin-bottom:6px"><img src="${esc(t.foto)}" alt="Lihat foto tugas" style="display:block;width:96px;height:96px;object-fit:cover;border-radius:12px"></button>`:''}${esc(t.nama)}<br><small class="m">${esc(t.mk||'')} ${t.tenggat?'Tenggat '+t.tenggat.split('-').reverse().join('/')+(t.jam?' pukul '+esc(t.jam):'')+(t.selesai?'':' ('+sisa(t)+')'):''}</small></span><button data-x="${t.id}">${hapus===t.id?'Yakin?':'Hapus'}</button></div>`).join('')||'<p class="m">Belum ada tugas. Isi nama tugas di atas, lalu tekan “Tambah tugas”.</p>')+'</div>'}
+const c=$('cari');if(c)c.oninput=()=>{cari=c.value;$('hasil').innerHTML=tabel(saring(a))};
+}
+const saring=a=>a.filter(x=>(x.kat+' '+x.ket).toLowerCase().includes(cari.toLowerCase()));
+const f=$('f').elements;
+const isiKat=()=>f.kat.innerHTML=KAT[f.jenis.value].map(k=>`<option>${k}</option>`).join('');
+f.jenis.onchange=isiKat;
+$('add').onclick=()=>{$('f').reset();isiKat();f.tgl.value=iso(new Date());$('dlg').showModal()};
+$('batal').onclick=()=>$('dlg').close();
+$('f').onsubmit=e=>{e.preventDefault();const x={id:Date.now(),jenis:f.jenis.value,jumlah:+f.jumlah.value,kat:f.kat.value,ket:f.ket.value.trim(),tgl:f.tgl.value};if(col)col.doc(String(x.id)).set(x).catch(gagal);else{data.push(x);simpan()}$('bulan').value=f.tgl.value.slice(0,7);$('dlg').close();render()};
+document.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.f){$('besar').src=b.dataset.f;$('lihat').showModal()}else if(b.id==='tutup')$('lihat').close();else if(b.dataset.s){const t=tugas.find(x=>x.id===+b.dataset.s);tulisT({...t,selesai:!t.selesai})}else if(b.dataset.x){const t=tugas.find(x=>x.id===+b.dataset.x);if(hapus===t.id){hapus=null;tulisT(t,true);if(t.foto&&assets)assets.delete(t.foto).catch(()=>{})}else{hapus=t.id;render()}}else if(b.dataset.t){tab=b.dataset.t;render()}else if(b.dataset.h){const id=+b.dataset.h;if(hapus===id){hapus=null;if(col)col.doc(String(id)).delete().catch(gagal);else{data=data.filter(x=>x.id!==id);simpan()}}else hapus=id;render()}};
+$('bulan').onchange=render;
+$('ft').onsubmit=async e=>{e.preventDefault();const form=e.target,g=form.elements,btn=form.querySelector('.add'),file=g.foto.files[0];
+const t={id:Date.now(),nama:g.nama.value.trim(),mk:g.mk.value.trim(),tenggat:g.tenggat.value,jam:g.jam.value,selesai:false};
+btn.disabled=true;$('info').textContent=file?'Mengunggah foto…':'';
+try{if(file&&assets)t.foto=(await assets.upload(await kecilkan(file))).id;tulisT(t);form.reset();$('info').textContent=''}
+catch(x){$('info').textContent='Foto gagal diunggah. Coba lagi atau pilih foto lain (JPG/PNG).'}
+btn.disabled=false};
+render();
+mulai();
+</script>
+<script type="module" src="app-sync.js"></script>
+</body>
+</html>
