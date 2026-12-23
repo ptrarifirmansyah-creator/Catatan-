@@ -55,6 +55,7 @@ h1{font-size:32px}.card{border-radius:22px;padding:20px}
 <div class="row" style="margin-bottom:10px"><span class="m" id="akun"></span><button id="masuk">Masuk dengan Google</button></div>
 <header><nav id="nav"></nav><button class="add" id="add" disabled>+ Catat transaksi</button></header>
 <div class="row"><h1 id="judul"></h1><input type="month" id="bulan" aria-label="Pilih bulan"></div>
+<form id="cepat" class="card" style="display:grid;gap:8px;margin-bottom:12px"><label for="teks"><b style="font-size:16px">Catat cepat</b></label><input id="teks" placeholder="keluar 20rb makan bakso" autocomplete="off" required><button class="add">Catat</button><small class="m" id="hasilcepat" role="status">Awali dengan keluar, masuk, atau tugas. Contoh: tugas laporan petrologi 5 januari jam 23.59</small></form>
 <p class="m" id="status">Menyambungkan ke akun…</p>
 <form id="ft" class="card" hidden><input name="nama" placeholder="Nama tugas" required aria-label="Nama tugas"><input name="mk" placeholder="Mata kuliah" aria-label="Mata kuliah"><label class="m">Tanggal kumpul<input name="tenggat" type="date" style="display:block;width:100%"></label><label class="m">Jam kumpul<input name="jam" type="time" style="display:block;width:100%"></label><label class="m">Foto tugas (opsional)<input name="foto" type="file" accept="image/*" style="display:block;width:100%;border-radius:14px" disabled></label><button class="add">Tambah tugas</button><small class="m" id="info" role="status"></small></form>
 <dialog id="lihat" style="width:min(720px,96vw)"><img id="besar" alt="Foto tugas" style="display:block;max-width:100%;max-height:70vh;margin:0 auto 12px"><button id="tutup">Tutup</button></dialog>
@@ -115,6 +116,42 @@ $('add').onclick=()=>{$('f').reset();isiKat();f.tgl.value=iso(new Date());$('dlg
 $('batal').onclick=()=>$('dlg').close();
 $('f').onsubmit=e=>{e.preventDefault();const x={id:Date.now(),jenis:f.jenis.value,jumlah:+f.jumlah.value,kat:f.kat.value,ket:f.ket.value.trim(),tgl:f.tgl.value};if(col)col.doc(String(x.id)).set(x).catch(gagal);else{data.push(x);simpan()}$('bulan').value=f.tgl.value.slice(0,7);$('dlg').close();render()};
 document.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.f){$('besar').src=b.dataset.f;$('lihat').showModal()}else if(b.id==='tutup')$('lihat').close();else if(b.dataset.s){const t=tugas.find(x=>x.id===+b.dataset.s);tulisT({...t,selesai:!t.selesai})}else if(b.dataset.x){const t=tugas.find(x=>x.id===+b.dataset.x);if(hapus===t.id){hapus=null;tulisT(t,true);if(t.foto&&assets)assets.delete(t.foto).catch(()=>{})}else{hapus=t.id;render()}}else if(b.dataset.t){tab=b.dataset.t;render()}else if(b.dataset.h){const id=+b.dataset.h;if(hapus===id){hapus=null;if(col)col.doc(String(id)).delete().catch(gagal);else{data=data.filter(x=>x.id!==id);simpan()}}else hapus=id;render()}};
+function baca(teks,kini=new Date()){
+ const s=teks.trim().replace(/\s+/g,' '),m=s.match(/^(keluar|masuk|tugas)\s+(.+)$/i);
+ if(!m)return{salah:'Awali dengan keluar, masuk, atau tugas.'};
+ const jenis=m[1].toLowerCase();let sisa=m[2];
+ const p=n=>String(n).padStart(2,'0'),tgl=d=>d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());
+ if(jenis==='tugas'){
+  let jam='',tenggat='';
+  const j=sisa.match(/(?:^| )(?:jam|pukul) (\d{1,2})(?:[.:](\d{2}))?(?= |$)/i);
+  if(j){if(+j[1]>23||+(j[2]||0)>59)return{salah:'Jam tidak valid.'};jam=p(j[1])+':'+(j[2]||'00');sisa=sisa.replace(j[0],'')}
+  const bln=['jan','feb','mar','apr','mei','jun','jul','agu','sep','okt','nov','des'];
+  const d=sisa.match(/(?:^| )(\d{1,2}) (januari|februari|maret|april|mei|juni|juli|agustus|september|oktober|november|desember|jan|feb|mar|apr|jun|jul|agu|sep|okt|nov|des)(?: (\d{4}))?(?= |$)/i);
+  const r=sisa.match(/(?:^| )(hari ini|besok|lusa)(?= |$)/i);
+  if(d){const b=bln.indexOf(d[2].slice(0,3).toLowerCase());let x=new Date(+(d[3]||kini.getFullYear()),b,+d[1]);
+   if(!d[3]&&tgl(x)<tgl(kini))x=new Date(kini.getFullYear()+1,b,+d[1]);
+   if(x.getDate()!==+d[1])return{salah:'Tanggal tidak valid.'};tenggat=tgl(x);sisa=sisa.replace(d[0],'')}
+  else if(r){const x=new Date(kini);x.setDate(x.getDate()+['hari ini','besok','lusa'].indexOf(r[1].toLowerCase()));tenggat=tgl(x);sisa=sisa.replace(r[0],'')}
+  const nama=sisa.trim();return nama?{tugas:{nama,mk:'',tenggat,jam,selesai:false}}:{salah:'Nama tugasnya belum ada.'};
+ }
+ const n=sisa.match(/^(?:rp\.? ?)?(\d+(?:[.,]\d+)*) ?(rb|ribu|k|jt|juta)?(?= |$)/i);
+ if(!n)return{salah:'Tulis jumlahnya setelah '+jenis+', misalnya 20rb.'};
+ const u=(n[2]||'').toLowerCase(),kali=!u?1:/^j/.test(u)?1e6:1e3;
+ const ribuan=/^\d{1,3}([.,]\d{3})+$/.test(n[1]);
+ if(!ribuan&&!u&&/[.,]/.test(n[1]))return{salah:'Jumlah tidak jelas.'};
+ const jumlah=Math.round((ribuan&&!u?+n[1].replace(/[.,]/g,''):+n[1].replace(',','.'))*kali);
+ if(!(jumlah>0))return{salah:'Jumlah tidak valid.'};
+ const ket=sisa.slice(n[0].length).trim();
+ const peta=jenis==='keluar'?{Makan:/makan|minum|bakso|nasi|kopi|jajan/,Transportasi:/bensin|ojek|gojek|grab|parkir|angkot/,Kos:/\bkos\b|listrik/,Kuliah:/kuliah|buku|print|fotokopi|praktikum|ukt/,Belanja:/belanja|sabun|baju/,Hiburan:/nonton|game|film/}
+  :{'Uang saku':/uang saku|kiriman/,Gaji:/gaji/,Beasiswa:/beasiswa/,Usaha:/usaha|jualan/};
+ const kat=Object.keys(peta).find(k=>peta[k].test(ket.toLowerCase()))||'Lainnya';
+ return{transaksi:{jenis:jenis==='masuk'?'in':'out',jumlah,kat,ket,tgl:tgl(kini)}};
+}
+$('cepat').onsubmit=e=>{e.preventDefault();const info=$('hasilcepat');if(!col){info.textContent='Masuk dengan Google dulu.';return}
+const h=baca($('teks').value);if(h.salah){info.textContent=h.salah;return}
+if(h.tugas){const t={id:Date.now(),...h.tugas};tulisT(t);info.textContent='Tugas dicatat: '+t.nama+(t.tenggat?', tenggat '+t.tenggat.split('-').reverse().join('/'):', tanpa tenggat')+(t.jam?' pukul '+t.jam:'')}
+else{const x={id:Date.now(),...h.transaksi};col.doc(String(x.id)).set(x).catch(gagal);info.textContent=(x.jenis==='in'?'Pemasukan ':'Pengeluaran ')+rp(x.jumlah)+' dicatat, kategori '+x.kat+'.'}
+$('teks').value=''};
 $('bulan').onchange=render;
 $('ft').onsubmit=async e=>{e.preventDefault();const form=e.target,g=form.elements,btn=form.querySelector('.add'),file=g.foto.files[0];
 const t={id:Date.now(),nama:g.nama.value.trim(),mk:g.mk.value.trim(),tenggat:g.tenggat.value,jam:g.jam.value,selesai:false};
