@@ -80,7 +80,9 @@ const esc=s=>s.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 const sum=(a,j)=>a.filter(x=>x.jenis===j).reduce((t,x)=>t+x.jumlah,0);
 const simpan=()=>{try{localStorage.setItem(K,JSON.stringify(data))}catch(e){}};
 let col=null,colT=null,tugas=[],assets=null;
-async function kecilkan(file){const im=await createImageBitmap(file),r=Math.min(1,1000/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*r;c.height=im.height*r;c.getContext('2d').drawImage(im,0,0,c.width,c.height);return new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(),'image/jpeg',.7))}
+async function kecilkan(file){const url=URL.createObjectURL(file),im=new Image();im.src=url;
+try{await im.decode()}catch(e){throw new Error('format foto tidak terbaca ('+(file.type||'tidak dikenal')+')')}finally{setTimeout(()=>URL.revokeObjectURL(url),1000)}
+let sisi=1000,blob;do{const r=Math.min(1,sisi/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*r);c.height=Math.round(im.naturalHeight*r);c.getContext('2d').drawImage(im,0,0,c.width,c.height);blob=await new Promise(ok=>c.toBlob(ok,'image/jpeg',.7));if(!blob)throw new Error('memori HP tidak cukup');sisi*=.75}while(blob.size>600000&&sisi>200);return blob}
 const KT=K+'-tugas';try{tugas=JSON.parse(localStorage.getItem(KT))||[]}catch(e){}
 const lokalT=()=>{try{localStorage.setItem(KT,JSON.stringify(tugas))}catch(e){}};
 function sisa(t){const n=new Date(),d=new Date(t.tenggat+'T'+(t.jam||'23:59'));if(d<n)return'sudah lewat';const h=Math.round((new Date(t.tenggat+'T00:00')-new Date(iso(n)+'T00:00'))/864e5);return h?h+' hari lagi':'hari ini'}
@@ -118,7 +120,7 @@ $('ft').onsubmit=async e=>{e.preventDefault();const form=e.target,g=form.element
 const t={id:Date.now(),nama:g.nama.value.trim(),mk:g.mk.value.trim(),tenggat:g.tenggat.value,jam:g.jam.value,selesai:false};
 btn.disabled=true;$('info').textContent=file?'Mengunggah foto…':'';
 try{if(file&&assets)t.foto=(await assets.upload(await kecilkan(file))).id;tulisT(t);form.reset();$('info').textContent=''}
-catch(x){$('info').textContent='Foto gagal diunggah. Coba lagi atau pilih foto lain (JPG/PNG).'}
+catch(x){$('info').textContent='Foto gagal diunggah: '+(x?.message||'ukuran terlalu besar')}
 btn.disabled=false};
 render();
 mulai();
