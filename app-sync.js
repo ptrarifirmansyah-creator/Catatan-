@@ -16,10 +16,10 @@ A.onAuthStateChanged(auth,u=>{
   stop.forEach(f=>f());stop=[];
   $('add').disabled=!u;$('ft').elements.foto.disabled=!u;$('ft').querySelector('.add').disabled=!u;
   $('masuk').textContent=u?'Keluar':'Masuk dengan Google';$('akun').textContent=u?u.email:'';
-  if(!u){col=colT=null;data=[];tugas=[];status('Masuk dulu untuk melihat dan menyimpan data.');render();return}
-  col=koleksi(u.uid,'transaksi');colT=koleksi(u.uid,'tugas');assets=foto;
+  if(!u){col=colT=colA=null;data=[];tugas=[];atur=[];status('Masuk dulu untuk melihat dan menyimpan data.');render();return}
+  col=koleksi(u.uid,'transaksi');colT=koleksi(u.uid,'tugas');assets=foto;colA=koleksi(u.uid,'atur');
   status('Tersinkron di HP dan laptop.');
-  stop=[col.onSnapshot(s=>{data=s.docs.map(d=>d.data());render()},()=>status('Data gagal dimuat. Periksa aturan Firestore.')),
+  stop=[colA.onSnapshot(s=>{atur=s.docs.map(d=>d.data());render()},()=>status('Anggaran gagal dimuat.')),col.onSnapshot(s=>{data=s.docs.map(d=>d.data());render()},()=>status('Data gagal dimuat. Periksa aturan Firestore.')),
         colT.onSnapshot(s=>{tugas=s.docs.map(d=>d.data());render()},()=>status('Tugas gagal dimuat.'))];
 });
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
