@@ -74,3 +74,24 @@ html.lenis,html.lenis body{height:auto}.lenis.lenis-smooth{scroll-behavior:auto!
 @media(prefers-reduced-motion:reduce){*,::before,::after{animation:none!important;transition:none!important}}
 #masuk{white-space:nowrap;font-size:13px;padding:9px 12px}@media(max-width:380px){.brand{font-size:0}}
 @media(prefers-color-scheme:dark){#nav button.on{background:var(--green);color:var(--on)}}
+/* v3: saldo hijau dan menu cepat (referensi 1), sidebar, ringkasan berwarna, donat (referensi 2) */
+.card.hero{background:linear-gradient(135deg,#06503c,#0b7a58);margin-bottom:14px}/* gradien: menandai saldo sebagai fokus utama */
+.cepat-aksi{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+.cepat-aksi button{display:grid;justify-items:center;gap:6px;border:0;background:none;padding:4px;font-size:13px}
+.cepat-aksi span{display:grid;place-items:center;width:52px;height:52px;border-radius:16px;font-size:24px;color:var(--green);background:color-mix(in srgb,var(--green) 13%,var(--card))}
+.stat{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:14px}.stat .card{padding:16px;border:0}.stat .card>b{font-size:clamp(17px,2.4vw,24px)}.stat small{color:var(--ink);display:block}
+.s1{background:color-mix(in srgb,#2f9e5b 20%,var(--card))}.s2{background:color-mix(in srgb,#e8694a 20%,var(--card))}.s3{background:color-mix(in srgb,#3b82c4 20%,var(--card))}
+.donat-wrap{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+.donat{width:160px;height:160px;border-radius:50%;display:grid;place-items:center;margin:auto}.donat span{width:112px;height:112px;border-radius:50%;background:var(--card);display:grid;place-content:center;text-align:center}.donat b{font-size:13px}
+ul{list-style:none;padding:0}.legenda{flex:1;min-width:190px;font-size:13px}.legenda li{display:flex;gap:8px;align-items:center;padding:4px 0}.legenda i{width:10px;height:10px;border-radius:50%}.legenda span{margin-left:auto;color:var(--mute)}
+.kol{display:block;width:min(28px,70%);margin:4px auto;background:var(--green);border-radius:6px 6px 0 0}
+.hari{font-weight:700;font-size:13px;color:var(--mute);padding:14px 0 4px}
+.trx{display:grid;grid-template-columns:auto 1fr auto auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.ikon{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;font-weight:700;color:#fff;background:var(--c)}
+.isi-trx{min-width:0;overflow-wrap:anywhere}.isi-trx small{display:block}.aksi{display:flex;gap:4px}.aksi button{font-size:12px;padding:6px 10px}
+.filter{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}.filter .on{background:var(--green);color:var(--on);border-color:var(--green)}
+@media(max-width:700px){.stat{grid-template-columns:1fr 1fr}.stat .s3{grid-column:1/-1}.trx{grid-template-columns:auto 1fr auto;row-gap:4px}.aksi{grid-column:2/-1;justify-content:flex-end}}
+@media(min-width:960px){main{max-width:1180px;display:grid;grid-template-columns:200px minmax(0,1fr);column-gap:28px;align-content:start}
+main>*{grid-column:2}.intro{grid-column:1/-1}.top>div{max-width:1180px}
+header{grid-column:1;grid-row:2/span 30;display:flex;flex-direction:column;align-items:stretch;align-self:start;position:sticky;top:80px;margin:0}
+#nav{flex-direction:column;padding:8px}#nav button{justify-content:flex-start}}
