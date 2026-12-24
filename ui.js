@@ -36,4 +36,9 @@ pantau(q('#hasilcepat'),t=>{if(/dicatat[,:]/.test(t))toast(t)});
 q('#f').addEventListener('submit',()=>toast('Transaksi disimpan'));
 q('#fa').addEventListener('submit',()=>toast('Batas anggaran disimpan'));
 q('#fg').addEventListener('submit',()=>toast('Target tabungan disimpan'));
+// Layar pembuka untuk pengguna yang belum login
+const layar=q('#sambut'),tampil=v=>{layar.hidden=!v;q('main').inert=v;q('.top').inert=v;document.body.style.overflow=v?'hidden':''};
+pantau(q('#status'),t=>{if(t.startsWith('Masuk dulu'))tampil(true);if(t.startsWith('Login gagal'))q('#sambut-pesan').textContent=t});
+new MutationObserver(()=>{if(q('#masuk').textContent==='Keluar')tampil(false)}).observe(q('#masuk'),{childList:true});
+q('#mulai-masuk').onclick=()=>q('#masuk').click();
 })();

@@ -168,6 +168,11 @@ $('filefoto').onchange=async e=>{const file=e.target.files[0],t=tugas.find(y=>y.
 $('fa').onsubmit=e=>{e.preventDefault();const g=e.target.elements;simpanA({id:'anggaran-'+g.kat.value,tipe:'anggaran',kat:g.kat.value,batas:+g.batas.value});$('da').close()};
 $('fg').onsubmit=e=>{e.preventDefault();const g=e.target.elements;simpanA({id:editG?.id||'target-'+Date.now(),tipe:'target',nama:g.nama.value.trim(),target:+g.target.value,terkumpul:Math.max(0,(editG?.terkumpul||0)+(+g.tambah.value||0))});$('dt').close()};
 </script>
+<section id="sambut" hidden aria-labelledby="sambut-judul">
+<div class="sambut-isi"><span class="brand"><img src="icon-192.png" alt="">Catatan Keuangan</span>
+<h1 id="sambut-judul">Atur Uang dan Tugas Kuliahmu</h1><p class="m">Catat pengeluaran, pantau tabungan, dan ingat tenggat tugas.</p></div>
+<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><circle cx="285" cy="120" r="34" fill="#ffd58a"/><path d="M0 210h40v-60h24v60h18v-90h30v90h16v-48h26v48h20v-72h22v72h204v90H0z" fill="#9cc3d5" opacity=".7"/><path d="M0 232q100-48 200-12t200-18v98H0z" fill="#2f8f6b"/><path d="M0 268q130-46 250-10t150-8v50H0z" fill="#06503c"/><rect x="128" y="186" width="120" height="76" rx="14" fill="#fff"/><path d="M146 240l24-22 20 12 36-34" fill="none" stroke="#047857" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="250" cy="260" r="20" fill="#d99a2b"/><circle cx="276" cy="270" r="15" fill="#ffd58a"/></svg>
+<div class="sambut-aksi"><button class="add" id="mulai-masuk">Masuk dengan Google</button><p class="m" id="sambut-pesan" role="status">Belum punya akun di sini? Masuk pertama kali otomatis mendaftarkanmu.</p></div></section>
 <div id="toast" role="status"></div>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/ScrollTrigger.min.js"></script>
