@@ -1,5 +1,5 @@
 :root{color-scheme:light;--bg:#f5f6f3;--card:#fff;--ink:#101a2e;--mute:#5d6678;--line:#e4e7e3;--green:#047857;--red:#b42318;--on:#fff;--navy:#101a2e;--shadow:0 1px 2px #101a2e0a,0 4px 16px #101a2e0a}
-@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0b101b;--card:#121a29;--ink:#eef1f7;--mute:#9aa4b8;--line:#222c40;--green:#34d399;--red:#f87171;--on:#06241a;--navy:#17233b;--shadow:0 4px 16px #0004}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0b101b;--card:#121a29;--ink:#eef1f7;--mute:#9aa4b8;--line:#222c40;--green:#34d399;--red:#f87171;--on:#06241a;--navy:#17233b;--shadow:0 4px 16px #0004}
 *{box-sizing:border-box;margin:0}
 body{background:var(--bg);color:var(--ink);font:15px/1.55 'Plus Jakarta Sans',system-ui,sans-serif;overflow-x:hidden}
 [hidden]{display:none!important}
@@ -73,7 +73,7 @@ html.lenis,html.lenis body{height:auto}.lenis.lenis-smooth{scroll-behavior:auto!
 .card{padding:18px}#cepat,#ft{grid-template-columns:1fr}.bar{grid-template-columns:80px 1fr auto}}
 @media(prefers-reduced-motion:reduce){*,::before,::after{animation:none!important;transition:none!important}}
 #masuk{white-space:nowrap;font-size:13px;padding:9px 12px}@media(max-width:380px){.brand{font-size:0}}
-@media(prefers-color-scheme:dark){#nav button.on{background:var(--green);color:var(--on)}}
+:root[data-theme=dark] #nav button.on{background:var(--green);color:var(--on)}
 /* v3: saldo hijau dan menu cepat (referensi 1), sidebar, ringkasan berwarna, donat (referensi 2) */
 .card.hero{background:linear-gradient(135deg,#06503c,#0b7a58);margin-bottom:14px}/* gradien: menandai saldo sebagai fokus utama */
 .cepat-aksi{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
@@ -109,3 +109,7 @@ body:not([data-tab=Dashboard]) #cepat{display:none}body[data-tab=Tugas] #add,bod
 @media(max-width:700px){main{display:flex;flex-direction:column}main>*{flex:none}#cepat{order:2}h1{font-size:23px}input[type=month]{font-size:13px;width:165px}
 .filter{flex-wrap:nowrap;gap:6px}.filter button{flex:1;padding:8px 4px;font-size:13px}
 body:not([data-tab=Dashboard]) #cepat{display:none!important}body[data-tab=Dashboard] #add{display:none}}
+.ikon-tombol{width:42px;padding:0;display:grid;place-items:center;flex:none}.ikon-tombol::before{content:'';width:20px;height:20px;background:currentColor;mask:var(--i) center/contain no-repeat;-webkit-mask:var(--i) center/contain no-repeat}
+#mata{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2'%3E%3Cpath d='M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3C/svg%3E")}#mata[aria-pressed=true]{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2'%3E%3Cpath d='M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3Cpath d='M3 3l18 18'/%3E%3C/svg%3E")}
+#tema{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2'%3E%3Cpath d='M21 13A9 9 0 1111 3a7 7 0 0010 10z'/%3E%3C/svg%3E")}:root[data-theme=dark] #tema{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2'%3E%3Ccircle cx='12' cy='12' r='4'/%3E%3Cpath d='M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2'/%3E%3C/svg%3E")}
+@media(max-width:430px){.brand{font-size:0}}

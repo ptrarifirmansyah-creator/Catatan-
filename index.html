@@ -9,10 +9,11 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="claude:search" content="Aplikasi pencatatan keuangan berbahasa Indonesia untuk mencatat pemasukan dan pengeluaran. Ada dashboard saldo, grafik kategori dan 7 hari, serta tabel transaksi per bulan.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700&display=swap">
+<script>(()=>{let t;try{t=localStorage.getItem('tema')}catch(e){}document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')})()</script>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div class="top"><div><span class="brand"><img src="icon-192.png" alt="">Catatan Keuangan</span><span class="m" id="akun"></span><button id="masuk">Masuk dengan Google</button></div></div>
+<div class="top"><div><span class="brand"><img src="icon-192.png" alt="">Catatan Keuangan</span><span class="m" id="akun"></span><button id="mata" class="ikon-tombol"></button><button id="tema" class="ikon-tombol"></button><button id="masuk">Masuk dengan Google</button></div></div>
 <main>
 <section class="intro"><div><p class="besar">Kelola Keuangan dan Aktivitasmu dalam Satu Tempat.</p><p class="m dukung">Catat pemasukan, pengeluaran, dan tugas kuliah. Tersinkron di HP dan laptop.</p></div>
 <svg class="dukung" viewBox="0 0 240 170" aria-hidden="true" fill="none" stroke-linecap="round"><rect x="20" y="24" width="180" height="120" rx="18" fill="var(--navy)"/><path d="M44 116l36-30 28 16 52-48" stroke="#34d399" stroke-width="6"/><path d="M44 50h58" stroke="#fff" stroke-opacity=".4" stroke-width="8"/><circle cx="194" cy="126" r="30" fill="var(--card)" stroke="var(--line)"/><path d="M181 126l9 9 17-18" stroke="var(--green)" stroke-width="6"/></svg></section>
@@ -39,7 +40,8 @@ const KAT={out:['Makan','Transportasi','Kos','Kuliah','Belanja','Hiburan','Lainn
 let data=[];try{data=JSON.parse(localStorage.getItem(K))||[]}catch(e){}
 let tab='Dashboard',hapus=null,cari='';
 const iso=d=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
-const rp=n=>(n<0?'-':'')+'Rp '+Math.abs(n).toLocaleString('id-ID');
+let sembunyi=false;try{sembunyi=localStorage.getItem('sembunyi')==='1'}catch(e){}
+const rp=n=>sembunyi?'Rp ••••••':(n<0?'-':'')+'Rp '+Math.abs(n).toLocaleString('id-ID');
 const esc=s=>s.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 const sum=(a,j)=>a.filter(x=>x.jenis===j).reduce((t,x)=>t+x.jumlah,0);
 const simpan=()=>{try{localStorage.setItem(K,JSON.stringify(data))}catch(e){}};
@@ -60,7 +62,7 @@ let saringJenis='';
 function namaHari(t){const d=new Date();if(t===iso(d))return'Hari ini';d.setDate(d.getDate()-1);if(t===iso(d))return'Kemarin';return new Date(t+'T00:00').toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'})}
 function tabel(a){let hari='';return a.length?'<ul class="daftar">'+a.map(x=>{const h=x.tgl!==hari?`<li class="hari">${namaHari(hari=x.tgl)}</li>`:'';return h+`<li class="trx"><span class="ikon" style="--c:${WARNA[x.kat]||'#64748b'}" aria-hidden="true">${esc(x.kat[0])}</span><span class="isi-trx"><b>${esc(x.ket||x.kat)}</b><small>${esc(x.kat)}</small></span><b class="${x.jenis}">${x.jenis==='in'?'+':'−'} ${rp(x.jumlah)}</b><span class="aksi"><button data-u="${x.id}">Ubah</button><button data-h="${x.id}">${hapus===x.id?'Yakin?':'Hapus'}</button></span></li>`}).join('')+'</ul>':'<p class="m">Belum ada transaksi. Tekan “+ Catat transaksi” untuk mulai.</p>'}
 function bars(a){const g={};a.filter(x=>x.jenis==='out').forEach(x=>g[x.kat]=(g[x.kat]||0)+x.jumlah);const e=Object.entries(g).sort((p,q)=>q[1]-p[1]),tot=e.reduce((t,x)=>t+x[1],0);if(!tot)return'<p class="m">Belum ada pengeluaran bulan ini.</p>';let k=0;const irisan=e.map(([n,v])=>`${WARNA[n]||'#64748b'} ${k}% ${k+=v/tot*100}%`).join(',');return`<div class="donat-wrap"><div class="donat" style="background:conic-gradient(${irisan})" aria-hidden="true"><span><small>Total</small><b>${rp(tot)}</b></span></div><ul class="legenda">${e.map(([n,v])=>`<li><i style="background:${WARNA[n]||'#64748b'}"></i>${esc(n)}<span>${Math.round(v/tot*100)}% · ${rp(v)}</span></li>`).join('')}</ul></div>`}
-function bulanan(){const d=[...Array(6)].map((_,i)=>{const [y,b]=$('bulan').value.split('-').map(Number),t=new Date(y,b-6+i,1),k=iso(t).slice(0,7);return[t,sum(data.filter(x=>x.tgl.startsWith(k)),'out')]}),m=Math.max(1,...d.map(x=>x[1]));return`<div class="days">${d.map(([t,v])=>`<div><small>${v?new Intl.NumberFormat('id-ID',{notation:'compact'}).format(v):''}</small><span class="kol" style="height:${v/m*75}%"></span>${t.toLocaleDateString('id-ID',{month:'short'})}</div>`).join('')}</div>`}
+function bulanan(){const d=[...Array(6)].map((_,i)=>{const [y,b]=$('bulan').value.split('-').map(Number),t=new Date(y,b-6+i,1),k=iso(t).slice(0,7);return[t,sum(data.filter(x=>x.tgl.startsWith(k)),'out')]}),m=Math.max(1,...d.map(x=>x[1]));return`<div class="days">${d.map(([t,v])=>`<div><small>${v&&!sembunyi?new Intl.NumberFormat('id-ID',{notation:'compact'}).format(v):''}</small><span class="kol" style="height:${v/m*75}%"></span>${t.toLocaleDateString('id-ID',{month:'short'})}</div>`).join('')}</div>`}
 function banding(o){const [y,b]=$('bulan').value.split('-').map(Number),k=iso(new Date(y,b-2,1)).slice(0,7),l=sum(data.filter(x=>x.tgl.startsWith(k)),'out');return l?`${o>l?'Naik':'Turun'} ${Math.round(Math.abs(o-l)/l*100)}% dari bulan lalu`:'Bulan lalu belum ada data'}
 function render(){
 const a=data.filter(x=>x.tgl.startsWith($('bulan').value)).sort((p,q)=>q.tgl.localeCompare(p.tgl)||q.id-p.id),i=sum(a,'in'),o=sum(a,'out');
@@ -176,6 +178,13 @@ $('fg').onsubmit=e=>{e.preventDefault();const g=e.target.elements;simpanA({id:ed
 <h1 id="sambut-judul">Atur Uang dan Tugas Kuliahmu</h1><p class="m">Catat pengeluaran, pantau tabungan, dan ingat tenggat tugas.</p></div>
 <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><circle cx="285" cy="120" r="34" fill="#ffd58a"/><path d="M0 210h40v-60h24v60h18v-90h30v90h16v-48h26v48h20v-72h22v72h204v90H0z" fill="#9cc3d5" opacity=".7"/><path d="M0 232q100-48 200-12t200-18v98H0z" fill="#2f8f6b"/><path d="M0 268q130-46 250-10t150-8v50H0z" fill="#06503c"/><rect x="128" y="186" width="120" height="76" rx="14" fill="#fff"/><path d="M146 240l24-22 20 12 36-34" fill="none" stroke="#047857" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="250" cy="260" r="20" fill="#d99a2b"/><circle cx="276" cy="270" r="15" fill="#ffd58a"/></svg>
 <div class="sambut-aksi"><button class="add" id="mulai-masuk">Masuk dengan Google</button><p class="m" id="sambut-pesan" role="status">Belum punya akun di sini? Masuk pertama kali otomatis mendaftarkanmu.</p></div></section>
+<script>
+const simpanPilihan=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+function labelTombol(){$('mata').setAttribute('aria-label',sembunyi?'Tampilkan nominal':'Sembunyikan nominal');$('mata').setAttribute('aria-pressed',sembunyi);$('tema').setAttribute('aria-label',document.documentElement.dataset.theme==='dark'?'Ganti ke tema terang':'Ganti ke tema gelap')}
+$('mata').onclick=()=>{sembunyi=!sembunyi;simpanPilihan('sembunyi',sembunyi?'1':'0');$('hasilcepat').textContent='';labelTombol();render()};
+$('tema').onclick=()=>{const d=document.documentElement.dataset;d.theme=d.theme==='dark'?'light':'dark';simpanPilihan('tema',d.theme);labelTombol()};
+labelTombol();
+</script>
 <div id="toast" role="status"></div>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/ScrollTrigger.min.js"></script>
