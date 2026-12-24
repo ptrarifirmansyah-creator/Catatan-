@@ -101,3 +101,11 @@ header{grid-column:1;grid-row:2/span 30;display:flex;flex-direction:column;align
 .sambut-isi,.sambut-aksi{width:min(460px,100%);margin:auto;padding:24px 24px 0;flex:none}
 #sambut svg{flex:1;min-height:200px;width:min(560px,100%);margin:12px auto 0}
 .sambut-aksi{padding:16px 24px 24px;text-align:center}.sambut-aksi button{width:100%;min-height:54px;background:#047857;border-color:#047857;color:#fff;border-radius:99px}.sambut-aksi p{font-size:13px;margin-top:12px}
+[data-t=Analisis]{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2'%3E%3Cpath d='M5 21V11M12 21V3M19 21v-7'/%3E%3C/svg%3E")}
+[data-t=Anggaran]{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Ccircle cx='12' cy='12' r='4'/%3E%3C/svg%3E")}
+@media(max-width:700px){#nav button{font-size:11px;padding:6px 0}.luas{display:none}
+body:not([data-tab=Dashboard]) #cepat{display:none}body[data-tab=Tugas] #add,body[data-tab=Anggaran] #add{display:none}}
+/* HP: saldo tampil pertama, Catat cepat di bawah ringkasan */
+@media(max-width:700px){main{display:flex;flex-direction:column}main>*{flex:none}#cepat{order:2}h1{font-size:23px}input[type=month]{font-size:13px;width:165px}
+.filter{flex-wrap:nowrap;gap:6px}.filter button{flex:1;padding:8px 4px;font-size:13px}
+body:not([data-tab=Dashboard]) #cepat{display:none!important}body[data-tab=Dashboard] #add{display:none}}

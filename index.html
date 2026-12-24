@@ -64,12 +64,12 @@ function bulanan(){const d=[...Array(6)].map((_,i)=>{const [y,b]=$('bulan').valu
 function banding(o){const [y,b]=$('bulan').value.split('-').map(Number),k=iso(new Date(y,b-2,1)).slice(0,7),l=sum(data.filter(x=>x.tgl.startsWith(k)),'out');return l?`${o>l?'Naik':'Turun'} ${Math.round(Math.abs(o-l)/l*100)}% dari bulan lalu`:'Bulan lalu belum ada data'}
 function render(){
 const a=data.filter(x=>x.tgl.startsWith($('bulan').value)).sort((p,q)=>q.tgl.localeCompare(p.tgl)||q.id-p.id),i=sum(a,'in'),o=sum(a,'out');
-$('nav').innerHTML=['Dashboard','Transaksi','Tugas'].map(t=>`<button data-t="${t}" class="${t===tab?'on':''}">${t}</button>`).join(' ');
+$('nav').innerHTML=['Dashboard','Analisis','Anggaran','Transaksi','Tugas'].map(t=>`<button data-t="${t}" class="${t===tab?'on':''}">${t}</button>`).join(' ');
 $('judul').textContent=tab;
 $('isi').innerHTML=tab==='Dashboard'?`<div class="card hero"><small>Total saldo (semua bulan)</small><b>${rp(sum(data,'in')-sum(data,'out'))}</b><small>Selisih bulan ini ${rp(i-o)}</small></div>
 <div class="cepat-aksi">${[['in','Pemasukan','+'],['out','Pengeluaran','−'],['tugas','Tugas','✓'],['anggaran','Anggaran','%']].map(([k,n,c])=>`<button data-aksi="${k}"><span aria-hidden="true">${c}</span>${n}</button>`).join('')}</div>
 <div class="stat"><div class="card s1"><small>Pemasukan bulan ini</small><b>${rp(i)}</b></div><div class="card s2"><small>Pengeluaran bulan ini</small><b>${rp(o)}</b><small>${banding(o)}</small></div><div class="card s3"><small>Jumlah transaksi</small><b>${a.length}</b></div></div>
-<div class="grid"><div class="card"><h2>Pengeluaran per kategori</h2>${bars(a)}</div><div class="card"><h2>Pengeluaran 6 bulan</h2>${bulanan()}</div></div>
+<div class="grid luas"><div class="card"><h2>Pengeluaran per kategori</h2>${bars(a)}</div><div class="card"><h2>Pengeluaran 6 bulan</h2>${bulanan()}</div></div>
 <div class="card"><h2>Transaksi terbaru</h2>${tabel(a.slice(0,5))}</div>`
 :`<div class="card"><div class="filter">${[['','Semua'],['in','Pemasukan'],['out','Pengeluaran']].map(([k,n])=>`<button data-saring="${k}" class="${saringJenis===k?'on':''}" aria-pressed="${saringJenis===k}">${n}</button>`).join('')}</div><input id="cari" aria-label="Cari transaksi" placeholder="Cari kategori atau keterangan" value="${esc(cari)}"><div id="hasil">${tabel(saring(a))}</div></div>`;
 
@@ -78,6 +78,9 @@ if(tab==='Tugas'){const l=[...tugas].sort((p,q)=>p.selesai-q.selesai||((p.tengga
 $('isi').innerHTML='<div class="tugas">'+(l.map(t=>{const lewat=t.tenggat&&sisa(t)==='sudah lewat',dekat=t.tenggat&&!lewat&&(new Date(t.tenggat+'T00:00')-Date.now())/864e5<=3;
 const [tanda,c]=t.selesai?['Selesai','green']:lewat?['Terlambat','red']:dekat?['Segera','red']:['Berjalan','mute'];
 return`<article class="card"><span class="tanda" style="--c:var(--${c})">${tanda}</span>${t.foto?`<button type="button" class="thumb" data-f="${esc(t.foto)}"><img src="${esc(t.foto)}" alt="Lihat foto tugas"></button>`:''}<h3 class="${t.selesai?'done':''}">${esc(t.nama)}</h3><p class="m">${esc(t.mk||'Mata kuliah belum diisi')}</p><p>${t.tenggat?t.tenggat.split('-').reverse().join('/')+(t.jam?' · '+esc(t.jam):'')+(t.selesai?'':' · '+sisa(t)):'Tanpa tenggat'}</p><footer><button data-s="${t.id}">${t.selesai?'Batal selesai':'Tandai selesai'}</button><button data-ut="${t.id}">Ubah</button><button data-ft="${t.id}">${t.foto?'Ganti foto':'Tambah foto'}</button><button data-x="${t.id}">${hapus===t.id?'Yakin?':'Hapus'}</button></footer></article>`}).join('')||'<p class="m">Belum ada tugas. Isi nama tugas di atas, lalu tekan “Tambah tugas”.</p>')+'</div>'}
+document.body.dataset.tab=tab;
+if(tab==='Analisis')$('isi').innerHTML=`<div class="grid"><div class="card"><h2>Pengeluaran per kategori</h2>${bars(a)}</div><div class="card"><h2>Pengeluaran 6 bulan</h2>${bulanan()}<p class="m">${banding(o)}</p></div></div>`;
+if(tab==='Anggaran')$('isi').innerHTML='';
 window.tambahan?.(a);
 const c=$('cari');if(c)c.oninput=()=>{cari=c.value;$('hasil').innerHTML=tabel(saring(a))};
 }
@@ -147,10 +150,10 @@ $('batalubah').onclick=()=>{$('ft').reset();selesaiUbah()};
 $('dlg').addEventListener('close',()=>editId=null);
 const simpanA=x=>colA?.doc(x.id).set(x).catch(gagal);
 const garis=p=>`<div style="background:var(--line);border-radius:8px;height:10px;margin:4px 0 10px"><div class="prog" style="height:10px;border-radius:8px;width:${Math.max(0,Math.min(100,p))}%;background:var(--${p>=100?'red':'green'})"></div></div>`;
-window.tambahan=a=>{if(tab!=='Dashboard')return;
+window.tambahan=a=>{if(tab!=='Dashboard'&&tab!=='Anggaran')return;
  const ang=atur.filter(x=>x.tipe==='anggaran').map(x=>{const v=sum(a.filter(y=>y.kat===x.kat),'out'),p=v/x.batas*100;return`<div class="row"><span>${esc(x.kat)}: ${rp(v)} dari ${rp(x.batas)}</span><button data-bh="${x.id}">Hapus</button></div>${p>=80?`<small class="out">${p>100?'Melewati batas!':p>=100?'Batas sudah habis.':'Hampir habis.'}</small>`:''}${garis(p)}`}).join('');
  const tg=atur.filter(x=>x.tipe==='target').map(x=>{const p=x.terkumpul/x.target*100;return`<div class="row"><span>${esc(x.nama)}: ${rp(x.terkumpul)} dari ${rp(x.target)}</span><span><button data-tg="${x.id}">Ubah / tabung</button> <button data-th="${x.id}">${hapus===x.id?'Yakin?':'Hapus'}</button></span></div>${garis(p)}${p>=100?'<small class="in">Target tercapai.</small>':''}`}).join('');
- $('isi').insertAdjacentHTML('beforeend',`<div class="grid" style="margin-top:12px"><div class="card"><h2>Batas anggaran</h2>${ang||'<p class="m">Belum ada batas.</p>'}<button data-baru="anggaran">+ Atur batas</button></div><div class="card"><h2>Target tabungan</h2>${tg||'<p class="m">Belum ada target.</p>'}<button data-baru="target">+ Buat target</button></div></div>`)};
+ $('isi').insertAdjacentHTML('beforeend',`<div class="grid ${tab==='Dashboard'?'luas':''}" style="margin-top:12px"><div class="card"><h2>Batas anggaran</h2>${ang||'<p class="m">Belum ada batas.</p>'}<button data-baru="anggaran">+ Atur batas</button></div><div class="card"><h2>Target tabungan</h2>${tg||'<p class="m">Belum ada target.</p>'}<button data-baru="target">+ Buat target</button></div></div>`)};
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  if('saring'in d){saringJenis=d.saring;render()}
  else if(d.aksi){if(d.aksi==='tugas'){tab='Tugas';render();$('ft').elements.nama.focus()}else if(d.aksi==='anggaran')document.querySelector('[data-baru=anggaran]')?.click();else if($('add').disabled)status('Masuk dengan Google dulu.');else{$('add').click();f.jenis.value=d.aksi;isiKat()}}
