@@ -26,9 +26,15 @@
 <section id="kripto" hidden>
 <div class="k-baris"><span class="k-redup" id="k-status" role="status"></span><span class="k-redup">Sumber: Indodax</span></div>
 <div class="k-panel" id="k-saldo"></div><div id="k-koin"></div>
-<div class="k-panel"><h2 id="k-judul"></h2><div id="k-grafik"></div></div>
+<div class="k-panel"><h2 id="k-judul"></h2><div id="k-selang" role="group" aria-label="Interval lilin"></div><div id="k-grafik"></div></div>
 <form class="k-panel" id="k-form"><h2>Catat pembelian</h2><select name="koin" aria-label="Koin"><option value="btcidr">Bitcoin</option><option value="ethidr">Ethereum</option><option value="solidr">Solana</option></select><input name="tgl" type="date" required aria-label="Tanggal beli"><input name="rupiah" type="number" min="1" inputmode="numeric" placeholder="Jumlah beli (Rp)" required><input name="harga" type="number" min="1" inputmode="numeric" placeholder="Harga beli per 1 koin (Rp)" required><button class="k-utama">Simpan</button><small class="k-redup" id="k-pesan" role="status"></small></form>
 <div class="k-panel"><h2>Portofolio</h2><div id="k-riwayat"></div></div></section>
+<section id="brain" hidden>
+<form id="n-ide" class="card"><input id="n-teks" aria-label="Simpan ide cepat" placeholder="Simpan ide cepat…" maxlength="2000"><button class="add">Simpan ide</button></form>
+<div class="n-alat"><button type="button" id="n-baru">+ Catatan baru</button><button type="button" id="n-mode">Lihat peta hubungan</button></div>
+<div id="n-peta" class="card" hidden></div>
+<div id="n-kerja"><div class="card"><input id="n-cari" aria-label="Cari catatan" placeholder="Cari judul, isi, atau tag"><select id="n-folder" aria-label="Folder"></select><div id="n-daftar"></div></div>
+<div class="card"><form id="n-form"><input name="judul" aria-label="Judul" placeholder="Judul" required maxlength="100"><input name="folder" aria-label="Folder catatan" placeholder="Folder (misalnya Kuliah)" maxlength="40"><input name="tag" aria-label="Tag" placeholder="Tag, pisahkan dengan koma" maxlength="100"><textarea name="isi" aria-label="Isi catatan" rows="10" maxlength="50000" placeholder="# Judul bagian&#10;**tebal**, - daftar, - [ ] ceklis&#10;Tautkan catatan lain: [[Judul]]"></textarea><div class="n-alat"><button class="add">Simpan</button><button type="button" id="n-hapus" hidden>Hapus</button></div><small class="m" id="n-pesan" role="status"></small></form><div id="n-lihat"></div></div></div></section>
 <section id="isi"></section>
 </main>
 <dialog id="dlg"><form id="f">
@@ -65,6 +71,10 @@ function mulai(){}
 $('bulan').value=iso(new Date()).slice(0,7);
 const WARNA={Makan:'#d9622b',Transportasi:'#4453c9',Kos:'#7c4dbd',Kuliah:'#1f6fb2',Belanja:'#a86b00',Hiburan:'#b83280','Uang saku':'#047857',Gaji:'#047857',Beasiswa:'#0f766e',Usaha:'#4d7c0f',Lainnya:'#64748b'};
 let saringJenis='';
+function kalender(t){const f=d=>{const p=n=>String(n).padStart(2,'0');return d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'T'+p(d.getHours())+p(d.getMinutes())+'00'},m=new Date(t.tenggat+'T'+(t.jam||'23:59'));return'https://calendar.google.com/calendar/render?'+new URLSearchParams({action:'TEMPLATE',text:'Tenggat: '+t.nama,details:t.mk||'',dates:f(new Date(m-18e5))+'/'+f(m)}).toString().replace(/&/g,'&amp;')}
+function unduhCSV(){if(!data.length){status('Belum ada transaksi untuk diunduh.');return}const sel=v=>{let x=String(v??'');if(/^[=+\-@]/.test(x))x="'"+x;return'"'+x.replace(/"/g,'""')+'"'};
+const isi=[['Tanggal','Jenis','Kategori','Keterangan','Jumlah'],...[...data].sort((a,b)=>a.tgl.localeCompare(b.tgl)).map(x=>[x.tgl,x.jenis==='in'?'Pemasukan':'Pengeluaran',x.kat,x.ket,x.jumlah])].map(r=>r.map(sel).join(';')).join('\r\n');
+const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+isi],{type:'text/csv'}));a.download='transaksi-'+iso(new Date())+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
 const LOGO={Makan:'M6 3v7a2 2 0 004 0V3M8 12v9M17 3c-3 2-3 9 0 10v8',Transportasi:'M5 16V7a3 3 0 013-3h8a3 3 0 013 3v9zM5 11h14M8 16v3M16 16v3',Kos:'M3 11l9-8 9 8M5 10v10h14V10M10 20v-6h4v6',Kuliah:'M2 9l10-5 10 5-10 5zM6 11v5c3 3 9 3 12 0v-5',Belanja:'M5 8h14l-1 13H6zM9 8V6a3 3 0 016 0v2',Hiburan:'M3 6h18v12H3zM10 9l5 3-5 3z','Uang saku':'M3 7h16a2 2 0 012 2v9H5a2 2 0 01-2-2zM3 7l12-3v3M17 13h1',Gaji:'M3 8h18v12H3zM9 8V4h6v4M3 13h18',Beasiswa:'M12 3a6 6 0 100 12 6 6 0 000-12zM9 14l-2 7 5-3 5 3-2-7',Usaha:'M4 10v10h16V10M3 10l2-6h14l2 6zM10 20v-5h4v5',Lainnya:'M5 12h.01M12 12h.01M19 12h.01'};
 const logo=k=>`<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${LOGO[k]||LOGO.Lainnya}"/></svg>`;
 function namaHari(t){const d=new Date();if(t===iso(d))return'Hari ini';d.setDate(d.getDate()-1);if(t===iso(d))return'Kemarin';return new Date(t+'T00:00').toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'})}
@@ -74,24 +84,25 @@ function bulanan(){const d=[...Array(6)].map((_,i)=>{const [y,b]=$('bulan').valu
 function banding(o){const [y,b]=$('bulan').value.split('-').map(Number),k=iso(new Date(y,b-2,1)).slice(0,7),l=sum(data.filter(x=>x.tgl.startsWith(k)),'out');return l?`${o>l?'Naik':'Turun'} ${Math.round(Math.abs(o-l)/l*100)}% dari bulan lalu`:'Bulan lalu belum ada data'}
 function render(){
 const a=data.filter(x=>x.tgl.startsWith($('bulan').value)).sort((p,q)=>q.tgl.localeCompare(p.tgl)||q.id-p.id),i=sum(a,'in'),o=sum(a,'out');
-$('nav').innerHTML=['Dashboard','Analisis','Anggaran','Transaksi','Tugas','Crypto'].map(t=>`<button data-t="${t}" class="${t===tab?'on':''}">${t}</button>`).join(' ');
+$('nav').innerHTML=['Dashboard','Analisis','Anggaran','Transaksi','Tugas','Catatan','Crypto'].map(t=>`<button data-t="${t}" class="${t===tab?'on':''}">${t}</button>`).join(' ');
 $('judul').textContent=tab;
 $('isi').innerHTML=tab==='Dashboard'?`<div class="card hero"><small>Total saldo (semua bulan)</small><b>${rp(sum(data,'in')-sum(data,'out'))}</b><small>Selisih bulan ini ${rp(i-o)}</small></div>
 <div class="cepat-aksi">${[['in','Pemasukan','+'],['out','Pengeluaran','−'],['tugas','Tugas','✓'],['anggaran','Anggaran','%']].map(([k,n,c])=>`<button data-aksi="${k}"><span aria-hidden="true">${c}</span>${n}</button>`).join('')}</div>
 <div class="stat"><div class="card s1"><small>Pemasukan bulan ini</small><b>${rp(i)}</b></div><div class="card s2"><small>Pengeluaran bulan ini</small><b>${rp(o)}</b><small>${banding(o)}</small></div><div class="card s3"><small>Jumlah transaksi</small><b>${a.length}</b></div></div>
 <div class="grid luas"><div class="card"><h2>Pengeluaran per kategori</h2>${bars(a)}</div><div class="card"><h2>Pengeluaran 6 bulan</h2>${bulanan()}</div></div>
 <div class="card"><h2>Transaksi terbaru</h2>${tabel(a.slice(0,5))}</div>`
-:`<div class="card"><div class="filter">${[['','Semua'],['in','Pemasukan'],['out','Pengeluaran']].map(([k,n])=>`<button data-saring="${k}" class="${saringJenis===k?'on':''}" aria-pressed="${saringJenis===k}">${n}</button>`).join('')}</div><input id="cari" aria-label="Cari transaksi" placeholder="Cari kategori atau keterangan" value="${esc(cari)}"><div id="hasil">${tabel(saring(a))}</div></div>`;
+:`<div class="card"><div class="filter">${[['','Semua'],['in','Pemasukan'],['out','Pengeluaran']].map(([k,n])=>`<button data-saring="${k}" class="${saringJenis===k?'on':''}" aria-pressed="${saringJenis===k}">${n}</button>`).join('')}</div><button type="button" data-csv style="width:100%;margin-bottom:10px">Unduh semua transaksi (Excel/CSV)</button><input id="cari" aria-label="Cari transaksi" placeholder="Cari kategori atau keterangan" value="${esc(cari)}"><div id="hasil">${tabel(saring(a))}</div></div>`;
 
 $('ft').hidden=tab!=='Tugas';$('bulan').hidden=tab==='Tugas';
 if(tab==='Tugas'){const l=[...tugas].sort((p,q)=>p.selesai-q.selesai||((p.tenggat||'9999')+(p.jam||'23:59')).localeCompare((q.tenggat||'9999')+(q.jam||'23:59')));
 $('isi').innerHTML='<div class="tugas">'+(l.map(t=>{const lewat=t.tenggat&&sisa(t)==='sudah lewat',dekat=t.tenggat&&!lewat&&(new Date(t.tenggat+'T00:00')-Date.now())/864e5<=3;
 const [tanda,c]=t.selesai?['Selesai','green']:lewat?['Terlambat','red']:dekat?['Segera','red']:['Berjalan','mute'];
-return`<article class="card"><span class="tanda" style="--c:var(--${c})">${tanda}</span>${t.foto?`<button type="button" class="thumb" data-f="${esc(t.foto)}"><img src="${esc(t.foto)}" alt="Lihat foto tugas"></button>`:''}<h3 class="${t.selesai?'done':''}">${esc(t.nama)}</h3><p class="m">${esc(t.mk||'Mata kuliah belum diisi')}</p><p>${t.tenggat?t.tenggat.split('-').reverse().join('/')+(t.jam?' · '+esc(t.jam):'')+(t.selesai?'':' · '+sisa(t)):'Tanpa tenggat'}</p><footer><button data-s="${t.id}">${t.selesai?'Batal selesai':'Tandai selesai'}</button><button data-ut="${t.id}">Ubah</button><button data-ft="${t.id}">${t.foto?'Ganti foto':'Tambah foto'}</button><button data-x="${t.id}">${hapus===t.id?'Yakin?':'Hapus'}</button></footer></article>`}).join('')||'<p class="m">Belum ada tugas. Isi nama tugas di atas, lalu tekan “Tambah tugas”.</p>')+'</div>'}
+return`<article class="card"><span class="tanda" style="--c:var(--${c})">${tanda}</span>${t.foto?`<button type="button" class="thumb" data-f="${esc(t.foto)}"><img src="${esc(t.foto)}" alt="Lihat foto tugas"></button>`:''}<h3 class="${t.selesai?'done':''}">${esc(t.nama)}</h3><p class="m">${esc(t.mk||'Mata kuliah belum diisi')}</p><p>${t.tenggat?t.tenggat.split('-').reverse().join('/')+(t.jam?' · '+esc(t.jam):'')+(t.selesai?'':' · '+sisa(t)):'Tanpa tenggat'}</p><footer><button data-s="${t.id}">${t.selesai?'Batal selesai':'Tandai selesai'}</button>${t.tenggat&&!t.selesai?`<a class="kal" target="_blank" rel="noopener" href="${kalender(t)}">Ingatkan di Kalender</a>`:''}<button data-ut="${t.id}">Ubah</button><button data-ft="${t.id}">${t.foto?'Ganti foto':'Tambah foto'}</button><button data-x="${t.id}">${hapus===t.id?'Yakin?':'Hapus'}</button></footer></article>`}).join('')||'<p class="m">Belum ada tugas. Isi nama tugas di atas, lalu tekan “Tambah tugas”.</p>')+'</div>'}
 document.body.dataset.tab=tab;
 if(tab==='Analisis')$('isi').innerHTML=`<div class="grid"><div class="card"><h2>Pengeluaran per kategori</h2>${bars(a)}</div><div class="card"><h2>Pengeluaran 6 bulan</h2>${bulanan()}<p class="m">${banding(o)}</p></div></div>`;
 if(tab==='Anggaran')$('isi').innerHTML='';
 $('kripto').hidden=tab!=='Crypto';if(tab==='Crypto'){$('isi').innerHTML='';$('bulan').hidden=true}window.kriptoAktif?.(tab==='Crypto');
+$('brain').hidden=tab!=='Catatan';if(tab==='Catatan'){$('isi').innerHTML='';$('bulan').hidden=true}window.brainAktif?.(tab==='Catatan');
 window.tambahan?.(a);
 const c=$('cari');if(c)c.oninput=()=>{cari=c.value;$('hasil').innerHTML=tabel(saring(a))};
 }
@@ -166,7 +177,8 @@ window.tambahan=a=>{if(tab!=='Dashboard'&&tab!=='Anggaran')return;
  const tg=atur.filter(x=>x.tipe==='target').map(x=>{const p=x.terkumpul/x.target*100;return`<div class="row"><span>${esc(x.nama)}: ${rp(x.terkumpul)} dari ${rp(x.target)}</span><span><button data-tg="${x.id}">Ubah / tabung</button> <button data-th="${x.id}">${hapus===x.id?'Yakin?':'Hapus'}</button></span></div>${garis(p)}${p>=100?'<small class="in">Target tercapai.</small>':''}`}).join('');
  $('isi').insertAdjacentHTML('beforeend',`<div class="grid ${tab==='Dashboard'?'luas':''}" style="margin-top:12px"><div class="card"><h2>Batas anggaran</h2>${ang||'<p class="m">Belum ada batas.</p>'}<button data-baru="anggaran">+ Atur batas</button></div><div class="card"><h2>Target tabungan</h2>${tg||'<p class="m">Belum ada target.</p>'}<button data-baru="target">+ Buat target</button></div></div>`)};
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
- if('saring'in d){saringJenis=d.saring;render()}
+ if('csv'in d)unduhCSV();
+ else if('saring'in d){saringJenis=d.saring;render()}
  else if(d.aksi){if(d.aksi==='tugas'){tab='Tugas';render();$('ft').elements.nama.focus()}else if(d.aksi==='anggaran')document.querySelector('[data-baru=anggaran]')?.click();else if($('add').disabled)status('Masuk dengan Google dulu.');else{$('add').click();f.jenis.value=d.aksi;isiKat()}}
  else if('tutup'in d)b.closest('dialog').close();
  else if(d.u){const x=data.find(y=>y.id===+d.u);$('add').click();editId=x.id;f.jenis.value=x.jenis;isiKat();f.kat.value=x.kat;f.jumlah.value=x.jumlah;f.ket.value=x.ket;f.tgl.value=x.tgl}
@@ -201,6 +213,7 @@ labelTombol();
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.3.30/dist/lenis.min.js"></script>
 <script src="ui.js"></script>
 <script src="kripto.js"></script>
+<script src="catatan.js"></script>
 <script type="module" src="app-sync.js"></script>
 </body>
 </html>

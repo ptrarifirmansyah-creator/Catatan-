@@ -129,3 +129,17 @@ body:not([data-tab=Dashboard]) #cepat{display:none!important}body[data-tab=Dashb
 [data-t=Crypto]{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2'%3E%3Cpath d='M7 3v18M17 3v18M4 7h6v8H4zM14 9h6v8h-6z'/%3E%3C/svg%3E")}
 body[data-tab=Crypto] #cepat,body[data-tab=Crypto] #status{display:none!important}
 @media(max-width:700px){body[data-tab=Crypto] #add{display:none}#nav{padding-left:2px;padding-right:2px;gap:0}#nav button{font-size:10px}#k-koin,#k-form{grid-template-columns:1fr}}
+#k-selang{display:flex;gap:6px;margin-bottom:10px}#k-selang button{flex:1;padding:6px 2px;font-size:12px;background:#1b1e1b;color:#f2f4ef;border-color:#2e322e}#k-selang [aria-pressed=true]{background:var(--lime);border-color:var(--lime);color:#132000;font-weight:700}
+.kal{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:10px;font-size:13px;font-weight:500;color:var(--ink);text-decoration:none}
+/* Catatan (Second Brain) */
+#n-ide,.n-alat{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}#n-ide input{flex:1;min-width:180px}
+#n-kerja{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:14px;align-items:start}
+#n-kerja input,#n-kerja select{width:100%;margin-bottom:8px}#n-form .n-alat{margin:8px 0 0}
+textarea{width:100%;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;resize:vertical}
+#n-daftar button{display:block;width:100%;text-align:left;margin-top:6px;overflow-wrap:anywhere}#n-daftar small{display:block}#n-daftar [aria-current=true]{border-color:var(--green)}
+#n-lihat{border-top:1px solid var(--line);margin-top:14px;padding-top:12px;overflow-wrap:anywhere}
+.n-taut{min-height:0;padding:0 4px;border:0;background:none;color:var(--green);text-decoration:underline}
+#n-peta svg{width:100%;height:auto}#n-peta line{stroke:var(--mute);opacity:.45}#n-peta circle{fill:var(--green)}#n-peta g{cursor:pointer}#n-peta text{fill:var(--ink);font-size:13px;text-anchor:middle}
+[data-t=Catatan]{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2'%3E%3Cpath d='M5 3h14v18H5zM9 8h6M9 12h6M9 16h4'/%3E%3C/svg%3E")}
+body[data-tab=Catatan] #cepat{display:none!important}
+@media(max-width:700px){#n-kerja{grid-template-columns:1fr}body[data-tab=Catatan] #add{display:none}#nav button{font-size:9px;letter-spacing:-.02em}}
