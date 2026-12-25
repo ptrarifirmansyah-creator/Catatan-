@@ -23,6 +23,12 @@
 <p class="m" id="status">Menyambungkan ke akun…</p>
 <form id="ft" class="card" hidden><input name="nama" placeholder="Nama tugas" required aria-label="Nama tugas"><input name="mk" placeholder="Mata kuliah" aria-label="Mata kuliah"><label class="m">Tanggal kumpul<input name="tenggat" type="date" style="display:block;width:100%"></label><label class="m">Jam kumpul<input name="jam" type="time" style="display:block;width:100%"></label><label class="m">Foto tugas (opsional)<input name="foto" type="file" accept="image/*" style="display:block;width:100%;border-radius:14px" disabled></label><button class="add">Tambah tugas</button><small class="m" id="info" role="status"></small></form>
 <dialog id="lihat" style="width:min(720px,96vw)"><img id="besar" alt="Foto tugas" style="display:block;max-width:100%;max-height:70vh;margin:0 auto 12px"><button id="tutup">Tutup</button></dialog>
+<section id="kripto" hidden>
+<div class="k-baris"><span class="k-redup" id="k-status" role="status"></span><span class="k-redup">Sumber: Indodax</span></div>
+<div class="k-panel" id="k-saldo"></div><div id="k-koin"></div>
+<div class="k-panel"><h2 id="k-judul"></h2><div id="k-grafik"></div></div>
+<form class="k-panel" id="k-form"><h2>Catat pembelian</h2><select name="koin" aria-label="Koin"><option value="btcidr">Bitcoin</option><option value="ethidr">Ethereum</option><option value="solidr">Solana</option></select><input name="tgl" type="date" required aria-label="Tanggal beli"><input name="rupiah" type="number" min="1" inputmode="numeric" placeholder="Jumlah beli (Rp)" required><input name="harga" type="number" min="1" inputmode="numeric" placeholder="Harga beli per 1 koin (Rp)" required><button class="k-utama">Simpan</button><small class="k-redup" id="k-pesan" role="status"></small></form>
+<div class="k-panel"><h2>Portofolio</h2><div id="k-riwayat"></div></div></section>
 <section id="isi"></section>
 </main>
 <dialog id="dlg"><form id="f">
@@ -59,14 +65,16 @@ function mulai(){}
 $('bulan').value=iso(new Date()).slice(0,7);
 const WARNA={Makan:'#d9622b',Transportasi:'#4453c9',Kos:'#7c4dbd',Kuliah:'#1f6fb2',Belanja:'#a86b00',Hiburan:'#b83280','Uang saku':'#047857',Gaji:'#047857',Beasiswa:'#0f766e',Usaha:'#4d7c0f',Lainnya:'#64748b'};
 let saringJenis='';
+const LOGO={Makan:'M6 3v7a2 2 0 004 0V3M8 12v9M17 3c-3 2-3 9 0 10v8',Transportasi:'M5 16V7a3 3 0 013-3h8a3 3 0 013 3v9zM5 11h14M8 16v3M16 16v3',Kos:'M3 11l9-8 9 8M5 10v10h14V10M10 20v-6h4v6',Kuliah:'M2 9l10-5 10 5-10 5zM6 11v5c3 3 9 3 12 0v-5',Belanja:'M5 8h14l-1 13H6zM9 8V6a3 3 0 016 0v2',Hiburan:'M3 6h18v12H3zM10 9l5 3-5 3z','Uang saku':'M3 7h16a2 2 0 012 2v9H5a2 2 0 01-2-2zM3 7l12-3v3M17 13h1',Gaji:'M3 8h18v12H3zM9 8V4h6v4M3 13h18',Beasiswa:'M12 3a6 6 0 100 12 6 6 0 000-12zM9 14l-2 7 5-3 5 3-2-7',Usaha:'M4 10v10h16V10M3 10l2-6h14l2 6zM10 20v-5h4v5',Lainnya:'M5 12h.01M12 12h.01M19 12h.01'};
+const logo=k=>`<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${LOGO[k]||LOGO.Lainnya}"/></svg>`;
 function namaHari(t){const d=new Date();if(t===iso(d))return'Hari ini';d.setDate(d.getDate()-1);if(t===iso(d))return'Kemarin';return new Date(t+'T00:00').toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'})}
-function tabel(a){let hari='';return a.length?'<ul class="daftar">'+a.map(x=>{const h=x.tgl!==hari?`<li class="hari">${namaHari(hari=x.tgl)}</li>`:'';return h+`<li class="trx"><span class="ikon" style="--c:${WARNA[x.kat]||'#64748b'}" aria-hidden="true">${esc(x.kat[0])}</span><span class="isi-trx"><b>${esc(x.ket||x.kat)}</b><small>${esc(x.kat)}</small></span><b class="${x.jenis}">${x.jenis==='in'?'+':'−'} ${rp(x.jumlah)}</b><span class="aksi"><button data-u="${x.id}">Ubah</button><button data-h="${x.id}">${hapus===x.id?'Yakin?':'Hapus'}</button></span></li>`}).join('')+'</ul>':'<p class="m">Belum ada transaksi. Tekan “+ Catat transaksi” untuk mulai.</p>'}
+function tabel(a){let hari='';return a.length?'<ul class="daftar">'+a.map(x=>{const h=x.tgl!==hari?`<li class="hari">${namaHari(hari=x.tgl)}</li>`:'';return h+`<li class="trx"><span class="ikon" style="--c:${WARNA[x.kat]||'#64748b'}" aria-hidden="true">${logo(x.kat)}</span><span class="isi-trx"><b>${esc(x.ket||x.kat)}</b><small>${esc(x.kat)}</small></span><b class="${x.jenis}">${x.jenis==='in'?'+':'−'} ${rp(x.jumlah)}</b><span class="aksi"><button data-u="${x.id}">Ubah</button><button data-h="${x.id}">${hapus===x.id?'Yakin?':'Hapus'}</button></span></li>`}).join('')+'</ul>':'<p class="m">Belum ada transaksi. Tekan “+ Catat transaksi” untuk mulai.</p>'}
 function bars(a){const g={};a.filter(x=>x.jenis==='out').forEach(x=>g[x.kat]=(g[x.kat]||0)+x.jumlah);const e=Object.entries(g).sort((p,q)=>q[1]-p[1]),tot=e.reduce((t,x)=>t+x[1],0);if(!tot)return'<p class="m">Belum ada pengeluaran bulan ini.</p>';let k=0;const irisan=e.map(([n,v])=>`${WARNA[n]||'#64748b'} ${k}% ${k+=v/tot*100}%`).join(',');return`<div class="donat-wrap"><div class="donat" style="background:conic-gradient(${irisan})" aria-hidden="true"><span><small>Total</small><b>${rp(tot)}</b></span></div><ul class="legenda">${e.map(([n,v])=>`<li><i style="background:${WARNA[n]||'#64748b'}"></i>${esc(n)}<span>${Math.round(v/tot*100)}% · ${rp(v)}</span></li>`).join('')}</ul></div>`}
 function bulanan(){const d=[...Array(6)].map((_,i)=>{const [y,b]=$('bulan').value.split('-').map(Number),t=new Date(y,b-6+i,1),k=iso(t).slice(0,7);return[t,sum(data.filter(x=>x.tgl.startsWith(k)),'out')]}),m=Math.max(1,...d.map(x=>x[1]));return`<div class="days">${d.map(([t,v])=>`<div><small>${v&&!sembunyi?new Intl.NumberFormat('id-ID',{notation:'compact'}).format(v):''}</small><span class="kol" style="height:${v/m*75}%"></span>${t.toLocaleDateString('id-ID',{month:'short'})}</div>`).join('')}</div>`}
 function banding(o){const [y,b]=$('bulan').value.split('-').map(Number),k=iso(new Date(y,b-2,1)).slice(0,7),l=sum(data.filter(x=>x.tgl.startsWith(k)),'out');return l?`${o>l?'Naik':'Turun'} ${Math.round(Math.abs(o-l)/l*100)}% dari bulan lalu`:'Bulan lalu belum ada data'}
 function render(){
 const a=data.filter(x=>x.tgl.startsWith($('bulan').value)).sort((p,q)=>q.tgl.localeCompare(p.tgl)||q.id-p.id),i=sum(a,'in'),o=sum(a,'out');
-$('nav').innerHTML=['Dashboard','Analisis','Anggaran','Transaksi','Tugas'].map(t=>`<button data-t="${t}" class="${t===tab?'on':''}">${t}</button>`).join(' ');
+$('nav').innerHTML=['Dashboard','Analisis','Anggaran','Transaksi','Tugas','Crypto'].map(t=>`<button data-t="${t}" class="${t===tab?'on':''}">${t}</button>`).join(' ');
 $('judul').textContent=tab;
 $('isi').innerHTML=tab==='Dashboard'?`<div class="card hero"><small>Total saldo (semua bulan)</small><b>${rp(sum(data,'in')-sum(data,'out'))}</b><small>Selisih bulan ini ${rp(i-o)}</small></div>
 <div class="cepat-aksi">${[['in','Pemasukan','+'],['out','Pengeluaran','−'],['tugas','Tugas','✓'],['anggaran','Anggaran','%']].map(([k,n,c])=>`<button data-aksi="${k}"><span aria-hidden="true">${c}</span>${n}</button>`).join('')}</div>
@@ -83,6 +91,7 @@ return`<article class="card"><span class="tanda" style="--c:var(--${c})">${tanda
 document.body.dataset.tab=tab;
 if(tab==='Analisis')$('isi').innerHTML=`<div class="grid"><div class="card"><h2>Pengeluaran per kategori</h2>${bars(a)}</div><div class="card"><h2>Pengeluaran 6 bulan</h2>${bulanan()}<p class="m">${banding(o)}</p></div></div>`;
 if(tab==='Anggaran')$('isi').innerHTML='';
+$('kripto').hidden=tab!=='Crypto';if(tab==='Crypto'){$('isi').innerHTML='';$('bulan').hidden=true}window.kriptoAktif?.(tab==='Crypto');
 window.tambahan?.(a);
 const c=$('cari');if(c)c.oninput=()=>{cari=c.value;$('hasil').innerHTML=tabel(saring(a))};
 }
@@ -191,6 +200,7 @@ labelTombol();
 <script src="https://cdn.jsdelivr.net/npm/motion@15.0.2/dist/motion.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.3.30/dist/lenis.min.js"></script>
 <script src="ui.js"></script>
+<script src="kripto.js"></script>
 <script type="module" src="app-sync.js"></script>
 </body>
 </html>

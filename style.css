@@ -113,3 +113,19 @@ body:not([data-tab=Dashboard]) #cepat{display:none!important}body[data-tab=Dashb
 #mata{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2'%3E%3Cpath d='M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3C/svg%3E")}#mata[aria-pressed=true]{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2'%3E%3Cpath d='M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3Cpath d='M3 3l18 18'/%3E%3C/svg%3E")}
 #tema{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2'%3E%3Cpath d='M21 13A9 9 0 1111 3a7 7 0 0010 10z'/%3E%3C/svg%3E")}:root[data-theme=dark] #tema{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2'%3E%3Ccircle cx='12' cy='12' r='4'/%3E%3Cpath d='M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2'/%3E%3C/svg%3E")}
 @media(max-width:430px){.brand{font-size:0}}
+/* Crypto: panel gelap beraksen lime mengikuti referensi */
+#kripto{--lime:#c9fb5b;background:#0a0b0a;color:#f2f4ef;border-radius:20px;padding:14px;margin-bottom:14px}
+.k-panel{background:#131513;border:1px solid #252825;border-radius:16px;padding:18px;margin-top:12px}
+#k-saldo>b{display:block;font-size:clamp(28px,6vw,40px);margin:4px 0 8px}
+.k-redup{color:#9aa096;font-size:13px}.naik{color:#0ecb81}.turun{color:#f6465d}
+.k-baris{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
+#k-koin{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:12px}
+.k-kartu{display:grid;justify-items:start;gap:4px;text-align:left;background:#131513;color:inherit;border-color:#252825;border-radius:16px;padding:14px}.k-kartu b{font-size:19px}.k-kartu[aria-pressed=true]{border-color:var(--lime)}
+.k-ikon{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;color:#fff;font-weight:700}
+#k-grafik svg{width:100%;height:auto}
+#k-form{display:grid;grid-template-columns:1fr 1fr;gap:10px}#k-form h2,#k-form small,#k-form button{grid-column:1/-1;margin:0}
+#kripto input,#kripto select,#kripto .k-item button{background:#1b1e1b;color:#f2f4ef;border-color:#2e322e;color-scheme:dark}#kripto .k-utama{background:var(--lime);border-color:var(--lime);color:#132000;font-weight:700}
+.k-item{padding:8px 0;border-bottom:1px solid #252825}
+[data-t=Crypto]{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2'%3E%3Cpath d='M7 3v18M17 3v18M4 7h6v8H4zM14 9h6v8h-6z'/%3E%3C/svg%3E")}
+body[data-tab=Crypto] #cepat,body[data-tab=Crypto] #status{display:none!important}
+@media(max-width:700px){body[data-tab=Crypto] #add{display:none}#nav{padding-left:2px;padding-right:2px;gap:0}#nav button{font-size:10px}#k-koin,#k-form{grid-template-columns:1fr}}
